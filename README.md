@@ -3,6 +3,8 @@
 Stekom Library is a Laravel application. This guide explains how to set it up on
 a new computer for local development.
 
+This App is built by me and one of my colleague for last semester web programming task
+
 ## Requirements
 
 Install the tools and PHP extensions listed in [requirements.txt](requirements.txt)
