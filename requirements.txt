@@ -1,0 +1,11 @@
+# Environment requirements for this Laravel project.
+# This file is a checklist, not a Python/pip requirements file.
+
+PHP >= 8.3
+Composer >= 2.2
+Node.js >= 20.19 or >= 22.12
+npm (bundled with Node.js)
+
+# Required PHP extensions for the default SQLite database:
+pdo_sqlite
+sqlite3
