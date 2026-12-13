@@ -1,77 +1,58 @@
 # STEKOM Library
 
-STEKOM Library is a Laravel application for managing a book catalog, stock,
-barcode registration, and physical or digital book loans.
+STEKOM Library adalah aplikasi Laravel untuk mengelola katalog dan stok buku,
+barcode, serta peminjaman buku fisik maupun digital.
 
-## Requirements
+## Persyaratan
 
-Install the tools and PHP extensions listed in [requirements.txt](requirements.txt).
-In particular, the default database uses SQLite and requires the `pdo_sqlite`
-and `sqlite3` PHP extensions.
+Pasang perangkat dan ekstensi PHP yang tercantum di
+[requirements.txt](requirements.txt). Database bawaan menggunakan SQLite, jadi
+ekstensi PHP `pdo_sqlite` dan `sqlite3` harus aktif.
 
-## Fork and clone
+## Fork dan clone
 
-1. Fork `haneya-hnsk/stekom-library` on GitHub.
-2. Clone your fork and enter the project directory in PowerShell:
+1. Fork repositori `haneya-hnsk/stekom-library` di GitHub.
+2. Clone fork milik Anda melalui PowerShell:
 
    ```powershell
-   git clone https://github.com/<your-github-username>/stekom-library.git
+   git clone https://github.com/<nama-akun-GitHub-Anda>/stekom-library.git
    Set-Location stekom-library
    ```
 
-## First-time setup (PowerShell)
+## Instalasi pertama di Windows
 
-Create the local environment file and SQLite database if they do not already
-exist:
-
-```powershell
-if (-not (Test-Path .env)) {
-    Copy-Item .env.example .env
-}
-
-if (-not (Test-Path database\database.sqlite)) {
-    New-Item -ItemType File -Path database\database.sqlite | Out-Null
-}
-```
-
-In `.env`, keep `DB_CONNECTION=sqlite` and set `SESSION_DRIVER=file`. The
-example environment currently selects database-backed sessions, but this
-project does not include a sessions-table migration.
-
-Install dependencies, generate the app key, run migrations, and build frontend
-assets:
+Jalankan installer dari folder utama proyek:
 
 ```powershell
-composer run setup
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Add the sample catalog and loan records:
+Installer akan memeriksa perangkat yang dibutuhkan, membuat `.env` dan file
+SQLite jika belum ada, menyiapkan session untuk konfigurasi lokal, memasang
+dependensi Composer dan npm, menjalankan migrasi serta data contoh, lalu
+membangun aset frontend. Installer tidak mengganti file `.env` yang sudah ada
+dan tidak merotasi `APP_KEY` yang sudah terisi. Jika konfigurasi session masih
+menggunakan `database`, installer mengubahnya menjadi `file` karena proyek
+belum memiliki tabel `sessions`.
 
-```powershell
-php artisan db:seed
-```
-
-The seeder is safe to rerun; it does not duplicate its demo books or loans.
-
-## Run the application
-
-Start the Laravel server, queue worker, and Vite development server:
+Setelah instalasi selesai, jalankan aplikasi:
 
 ```powershell
 composer run dev
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Stop the processes with
-`Ctrl+C`.
+Buka [http://localhost:8000](http://localhost:8000). Perintah tersebut
+menjalankan server Laravel, worker antrean, dan Vite. Tekan `Ctrl+C` untuk
+menghentikan proses.
 
-The barcode scanner uses the device camera. Camera access requires browser
-permission and a secure context: use `localhost` for local development or
-HTTPS when deployed.
+Pemindai barcode menggunakan kamera perangkat. Izinkan akses kamera di browser;
+kamera hanya dapat digunakan melalui `localhost` saat pengembangan lokal atau
+koneksi HTTPS saat aplikasi diterapkan.
 
-## Pull updates into your fork
+## Memperbarui fork setelah pull
 
-Commit or stash local work before syncing. From the project directory, add the
-upstream remote once, then merge the latest `main` branch into your fork:
+Sebelum memperbarui, commit atau simpan sementara perubahan lokal. Tambahkan
+repositori utama sebagai `upstream` satu kali, lalu ambil perubahan terbaru:
 
 ```powershell
 git remote add upstream https://github.com/haneya-hnsk/stekom-library.git
@@ -81,8 +62,8 @@ git merge upstream/main
 git push origin main
 ```
 
-If `upstream` is already configured, skip the `git remote add` command. After
-pulling updates:
+Jika remote `upstream` sudah ada, lewati perintah `git remote add`. Setelah
+memperbarui kode, pasang perubahan dependensi dan migrasi:
 
 ```powershell
 composer install
@@ -90,20 +71,35 @@ npm install
 php artisan migrate
 ```
 
-Run `npm run build` if frontend dependencies or assets changed. Run
-`php artisan db:seed` if you want to add any new demo records.
+Jalankan `npm run build` bila dependensi atau aset frontend berubah. Untuk
+menambahkan data contoh, jalankan `php artisan db:seed`; proses ini aman
+dijalankan berulang kali.
 
-## Tests
+## Perintah berguna
 
-Run the Laravel test suite with:
+Jalankan seluruh pengujian:
 
 ```powershell
 php artisan test --compact
 ```
 
-## Local data and secrets
+Jalankan server pengembangan saja:
 
-`.env` and `database/database.sqlite` are local files. Do not commit `.env` or
-share it publicly; it may contain machine-specific settings and secrets.
-`php artisan migrate:fresh --seed` drops all existing tables before rebuilding
-the database, so use it only when you are willing to erase local data.
+```powershell
+php artisan serve
+```
+
+Bangun aset frontend untuk produksi:
+
+```powershell
+npm run build
+```
+
+## Catatan data dan keamanan
+
+File `.env` dan `database/database.sqlite` bersifat lokal. Jangan unggah `.env`
+ke repositori karena dapat berisi konfigurasi atau informasi rahasia.
+
+`php artisan migrate:fresh --seed` akan menghapus semua tabel dan data lokal
+sebelum membuatnya kembali. Jalankan hanya jika Anda memang ingin menghapus
+database lokal.

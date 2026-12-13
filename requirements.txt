@@ -1,11 +1,12 @@
-# Environment requirements for this Laravel project.
-# This file is a checklist, not a Python/pip requirements file.
+# Kebutuhan lingkungan untuk proyek Laravel ini.
+# File ini adalah daftar persyaratan, bukan daftar paket Python/pip.
 
 PHP >= 8.3
 Composer >= 2.2
-Node.js >= 20.19 or >= 22.12
-npm (bundled with Node.js)
+Node.js versi 20.19+ (jalur 20.x) atau 22.12+
+npm (termasuk dalam instalasi Node.js)
+Windows PowerShell >= 5.1 (untuk menjalankan install.ps1)
 
-# Required PHP extensions for the default SQLite database:
+# Ekstensi PHP yang dibutuhkan oleh database SQLite bawaan:
 pdo_sqlite
 sqlite3
