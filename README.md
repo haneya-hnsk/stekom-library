@@ -1,68 +1,109 @@
-# Stekom Library
+# STEKOM Library
 
-Stekom Library is a Laravel application. This guide explains how to set it up on
-a new computer for local development.
-
-This App is built by me and one of my colleague for last semester web programming task
+STEKOM Library is a Laravel application for managing a book catalog, stock,
+barcode registration, and physical or digital book loans.
 
 ## Requirements
 
-Install the tools and PHP extensions listed in [requirements.txt](requirements.txt)
-before setting up the project. This is a PHP/Node.js project; `requirements.txt`
-is an environment checklist, not a Python package list.
+Install the tools and PHP extensions listed in [requirements.txt](requirements.txt).
+In particular, the default database uses SQLite and requires the `pdo_sqlite`
+and `sqlite3` PHP extensions.
 
-## Set up on another computer
+## Fork and clone
 
-1. Get the project files on the new computer by cloning the repository or
-   copying the project folder. If cloning:
+1. Fork `haneya-hnsk/stekom-library` on GitHub.
+2. Clone your fork and enter the project directory in PowerShell:
 
-   ```sh
-   git clone <repository-url>
-   cd stekom-library
+   ```powershell
+   git clone https://github.com/<your-github-username>/stekom-library.git
+   Set-Location stekom-library
    ```
 
-2. From the project root, install the PHP dependencies, create local
-   configuration, generate an application key, migrate the SQLite database,
-   install JavaScript dependencies, and build the frontend:
+## First-time setup (PowerShell)
 
-   ```sh
-   composer run setup
-   ```
+Create the local environment file and SQLite database if they do not already
+exist:
 
-   This creates `.env` from `.env.example` if it does not exist. The default
-   configuration uses SQLite and creates the database locally. If you have
-   custom settings, edit `.env` after setup.
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 
-3. Start the development server, queue worker, and Vite:
+if (-not (Test-Path database\database.sqlite)) {
+    New-Item -ItemType File -Path database\database.sqlite | Out-Null
+}
+```
 
-   ```sh
-   composer run dev
-   ```
+In `.env`, keep `DB_CONNECTION=sqlite` and set `SESSION_DRIVER=file`. The
+example environment currently selects database-backed sessions, but this
+project does not include a sessions-table migration.
 
-4. Open [http://localhost:8000](http://localhost:8000). Press `Ctrl+C` in the
-   terminal to stop the development processes.
+Install dependencies, generate the app key, run migrations, and build frontend
+assets:
 
-## Starting it later
+```powershell
+composer run setup
+```
 
-After the first setup, start the project from its root directory with:
+Add the sample catalog and loan records:
 
-```sh
+```powershell
+php artisan db:seed
+```
+
+The seeder is safe to rerun; it does not duplicate its demo books or loans.
+
+## Run the application
+
+Start the Laravel server, queue worker, and Vite development server:
+
+```powershell
 composer run dev
 ```
 
-If frontend dependencies have changed, run `npm install` and then
-`npm run build`. If new database migrations were added, run
-`php artisan migrate`.
+Open [http://localhost:8000](http://localhost:8000). Stop the processes with
+`Ctrl+C`.
 
-## Moving project files safely
+The barcode scanner uses the device camera. Camera access requires browser
+permission and a secure context: use `localhost` for local development or
+HTTPS when deployed.
 
-Keep `composer.json`, `composer.lock`, `package.json`, and the application source
-files when copying or publishing the project. Do not copy `vendor/` or
-`node_modules/`; the setup command installs those on the new computer.
+## Pull updates into your fork
 
-Keep `.env` local to each computer and do not share it publicly. It can contain
-machine-specific settings and secrets. The setup command creates a new `.env`
-and application key on the new computer. The SQLite database is local too; if
-you need to move existing data, transfer `database/database.sqlite` securely
-after setup.
-"# stekom-library" 
+Commit or stash local work before syncing. From the project directory, add the
+upstream remote once, then merge the latest `main` branch into your fork:
+
+```powershell
+git remote add upstream https://github.com/haneya-hnsk/stekom-library.git
+git fetch upstream
+git switch main
+git merge upstream/main
+git push origin main
+```
+
+If `upstream` is already configured, skip the `git remote add` command. After
+pulling updates:
+
+```powershell
+composer install
+npm install
+php artisan migrate
+```
+
+Run `npm run build` if frontend dependencies or assets changed. Run
+`php artisan db:seed` if you want to add any new demo records.
+
+## Tests
+
+Run the Laravel test suite with:
+
+```powershell
+php artisan test --compact
+```
+
+## Local data and secrets
+
+`.env` and `database/database.sqlite` are local files. Do not commit `.env` or
+share it publicly; it may contain machine-specific settings and secrets.
+`php artisan migrate:fresh --seed` drops all existing tables before rebuilding
+the database, so use it only when you are willing to erase local data.

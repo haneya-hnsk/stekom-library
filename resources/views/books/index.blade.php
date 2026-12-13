@@ -76,6 +76,9 @@
                             <td class="ps-3">
                                 <div class="fw-semibold">{{ $book->title }}</div>
                                 <div class="text-muted small">{{ $book->author }}</div>
+                                @if (filled($book->digital_url))
+                                    <span class="badge text-bg-info mt-1">Digital tersedia</span>
+                                @endif
                             </td>
                             <td>
                                 <span class="badge text-bg-light border">
@@ -94,8 +97,11 @@
                             <td class="text-end pe-3">
                                 <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                                     @if (Route::has('loans.create'))
-                                        @if ($available > 0)
-                                            <a href="{{ route('loans.create', ['book_id' => $book->id]) }}" class="btn btn-sm btn-outline-primary">
+                                        @if ($available > 0 || filled($book->digital_url))
+                                            <a href="{{ route('loans.create', [
+                                                'book_id' => $book->id,
+                                                'loan_type' => $available > 0 ? 'physical' : 'digital',
+                                            ]) }}" class="btn btn-sm btn-outline-primary">
                                                 Pinjam
                                             </a>
                                         @else

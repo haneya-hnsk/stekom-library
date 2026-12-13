@@ -57,15 +57,34 @@
 
     <div class="col-md-6">
         <label for="isbn" class="form-label">ISBN / Kode Buku</label>
-        <input
-            type="text"
-            id="isbn"
-            name="isbn"
-            value="{{ old('isbn', $book->isbn ?? '') }}"
-            class="form-control @error('isbn') is-invalid @enderror"
-            placeholder="Opsional, contoh: 978-602-..."
-        >
+        <div class="input-group">
+            <input
+                type="text"
+                id="isbn"
+                name="isbn"
+                value="{{ old('isbn', $book->isbn ?? '') }}"
+                class="form-control @error('isbn') is-invalid @enderror"
+                placeholder="Opsional, contoh: 978-602-..."
+            >
+            <x-barcode-scanner target="isbn" label="Pindai Barcode" />
+        </div>
         @error('isbn')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    <div class="col-12">
+        <label for="digital_url" class="form-label">Tautan Buku Digital (opsional)</label>
+        <input
+            type="url"
+            id="digital_url"
+            name="digital_url"
+            value="{{ old('digital_url', $book->digital_url ?? '') }}"
+            class="form-control @error('digital_url') is-invalid @enderror"
+            placeholder="https://..."
+        >
+        <div class="form-text">Isi jika buku ini memiliki versi digital yang dapat dipinjam.</div>
+        @error('digital_url')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
